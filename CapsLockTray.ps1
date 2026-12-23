@@ -1,4 +1,6 @@
-Add-Type -AssemblyName System.Windows.Forms`nAdd-Type -AssemblyName System`nAdd-Type -AssemblyName System.Drawing
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Drawing
+Add-Type -AssemblyName System
 Add-Type -Namespace CapsLockTray -Name NativeMethods -MemberDefinition @'
     [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)]
     public static extern bool DestroyIcon(System.IntPtr handle);
@@ -89,6 +91,11 @@ $timer.Add_Tick({
     $current = [bool][Console]::CapsLock
     if ($current -ne $script:lastState) {
         $script:lastState = $current
+        if ($current) {
+            $script:onPlayer.PlaySync()
+        } else {
+            $script:offPlayer.PlaySync()
+        }
         $newLabel = if ($current) { 'Caps Lock is ON' } else { 'Caps Lock is OFF' }
         $tray.Text = $newLabel
         $stateItem.Text = $newLabel
