@@ -16,7 +16,7 @@ if (-not $createdNew) {
 
 [System.Windows.Forms.Application]::EnableVisualStyles()
 
-function New-CapsLockIcon([bool]$isOn) {
+function New-CapsLockIcon([bool]$isOn, [int]$frame = 0) {
     $size = 32
     $bitmap = [System.Drawing.Bitmap]::new($size, $size)
     $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
@@ -80,7 +80,7 @@ $script:offPlayer = [System.Media.SoundPlayer]::new((Join-Path $appDirectory 'Ca
 $script:onPlayer.Load()
 $script:offPlayer.Load()
 $tray.Icon.Dispose()
-$tray.Icon = New-CapsLockIcon $script:lastState
+$tray.Icon = New-CapsLockIcon $script:lastState $script:animationFrame
 $label = if ($script:lastState) { 'Caps Lock is ON' } else { 'Caps Lock is OFF' }
 $tray.Text = $label
 $stateItem.Text = $label
@@ -89,7 +89,9 @@ $timer = [System.Windows.Forms.Timer]::new()
 $timer.Interval = 200
 $timer.Add_Tick({
     $current = [bool][Console]::CapsLock
-    if ($current -ne $script:lastState) {
+    $changed = $current -ne $script:lastState
+    $script:animationFrame = ($script:animationFrame + 1) % 8
+    if ($changed) {
         $script:lastState = $current
         if ($current) {
             $script:onPlayer.PlaySync()
@@ -99,11 +101,14 @@ $timer.Add_Tick({
         $newLabel = if ($current) { 'Caps Lock is ON' } else { 'Caps Lock is OFF' }
         $tray.Text = $newLabel
         $stateItem.Text = $newLabel
+    }
+    if ($current -or $changed) {
         $oldIcon = $tray.Icon
-        $tray.Icon = New-CapsLockIcon $current
+        $tray.Icon = New-CapsLockIcon $current $script:animationFrame
         $oldIcon.Dispose()
     }
-})$exitItem.Add_Click({
+})
+$exitItem.Add_Click({
     $timer.Stop()
     $tray.Visible = $false
     $tray.Dispose()
