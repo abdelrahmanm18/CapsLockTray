@@ -13,11 +13,13 @@ $arguments = @(
     '/target:winexe'
     '/optimize+'
     '/out:CapsLockTray.exe'
+    '/win32icon:assets/CapsLockTray.ico'
     '/reference:System.dll'
     '/reference:System.Drawing.dll'
     '/reference:System.Windows.Forms.dll'
     '/resource:CapsLockOn.wav,CapsLockTray.CapsLockOn.wav'
     '/resource:CapsLockOff.wav,CapsLockTray.CapsLockOff.wav'
+    '/resource:assets/CapsLockTray-art.png,CapsLockTray.ProjectIcon.png'
     'CapsLockTrayApp.cs'
 )
 

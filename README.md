@@ -2,6 +2,8 @@
 
 I built CapsLockTray because my 60% keyboard has no Caps Lock indicator. It adds a small icon to the Windows taskbar that shows the current state, pulses when Caps Lock is on, and plays a different sound when it turns on or off.
 
+![CapsLockTray app artwork](assets/CapsLockTray-art.png)
+
 - **Green, pulsing icon:** Caps Lock is on
 - **Gray icon:** Caps Lock is off
 - A different sound plays when Caps Lock turns on or off
@@ -22,5 +24,5 @@ Create a shortcut to `CapsLockTray.exe`, then press `Win+R`, type `shell:startup
 
 ## Build from source
 
-The C# source is in `CapsLockTrayApp.cs`. Run `Build.ps1` from the project folder to compile the executable. The two WAV files are embedded into the output file.
+The C# source is in `CapsLockTrayApp.cs`. Run `Build.ps1` from the project folder to compile the executable. The WAV files and artwork are embedded into the output file.
 

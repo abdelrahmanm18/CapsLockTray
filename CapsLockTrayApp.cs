@@ -17,6 +17,7 @@ internal sealed class CapsLockTrayContext : ApplicationContext
     private readonly SoundPlayer offSound;
     private readonly Stream onSoundStream;
     private readonly Stream offSoundStream;
+    private readonly Image projectArtwork;
     private bool lastState;
     private int animationFrame;
 
@@ -24,6 +25,7 @@ internal sealed class CapsLockTrayContext : ApplicationContext
     {
         onSoundStream = ReadEmbeddedSound("CapsLockTray.CapsLockOn.wav");
         offSoundStream = ReadEmbeddedSound("CapsLockTray.CapsLockOff.wav");
+        projectArtwork = ReadEmbeddedImage("CapsLockTray.ProjectIcon.png");
         onSound = new SoundPlayer(onSoundStream);
         offSound = new SoundPlayer(offSoundStream);
         onSound.Load();
@@ -32,7 +34,7 @@ internal sealed class CapsLockTrayContext : ApplicationContext
         lastState = Control.IsKeyLocked(Keys.CapsLock);
         tray = new NotifyIcon();
         tray.Text = lastState ? "Caps Lock is ON" : "Caps Lock is OFF";
-        tray.Icon = CreateIcon(lastState, animationFrame);
+        tray.Icon = CreateIcon(lastState, animationFrame, projectArtwork);
 
         ContextMenuStrip menu = new ContextMenuStrip();
         stateItem = new ToolStripMenuItem(tray.Text);
@@ -65,6 +67,18 @@ internal sealed class CapsLockTrayContext : ApplicationContext
         return copy;
     }
 
+    private static Image ReadEmbeddedImage(string resourceName)
+    {
+        using (Stream source = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName))
+        {
+            if (source == null)
+                throw new InvalidOperationException("Embedded image not found: " + resourceName);
+
+            using (Image image = Image.FromStream(source))
+                return new Bitmap(image);
+        }
+    }
+
     private void UpdateState(object sender, EventArgs e)
     {
         bool current = Control.IsKeyLocked(Keys.CapsLock);
@@ -87,7 +101,7 @@ internal sealed class CapsLockTrayContext : ApplicationContext
         if (current || changed)
         {
             Icon oldIcon = tray.Icon;
-            tray.Icon = CreateIcon(current, animationFrame);
+            tray.Icon = CreateIcon(current, animationFrame, projectArtwork);
             if (oldIcon != null)
                 oldIcon.Dispose();
         }
@@ -104,19 +118,17 @@ internal sealed class CapsLockTrayContext : ApplicationContext
         offSound.Dispose();
         onSoundStream.Dispose();
         offSoundStream.Dispose();
+        projectArtwork.Dispose();
         ExitThread();
     }
 
-    private static Icon CreateIcon(bool isOn, int frame)
+    private static Icon CreateIcon(bool isOn, int frame, Image artwork)
     {
         using (Bitmap bitmap = new Bitmap(32, 32))
         using (Graphics graphics = Graphics.FromImage(bitmap))
         {
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            graphics.Clear(Color.Transparent);
-            Color background = isOn ? Color.FromArgb(25, 142, 86) : Color.FromArgb(78, 85, 96);
-            using (SolidBrush brush = new SolidBrush(background))
-                graphics.FillEllipse(brush, 1, 1, 30, 30);
+            graphics.DrawImage(artwork, new Rectangle(0, 0, 32, 32));
 
             if (isOn)
             {
@@ -124,17 +136,14 @@ internal sealed class CapsLockTrayContext : ApplicationContext
                 float pulse = widths[frame % widths.Length];
                 int alpha = Math.Max(55, 210 - (int)((pulse - 0.65f) * 55));
                 using (Pen ring = new Pen(Color.FromArgb(alpha, Color.White), pulse))
-                    graphics.DrawEllipse(ring, 3, 3, 26, 26);
+                    graphics.DrawEllipse(ring, 18.0f, 10.4f, 6.8f, 4.6f);
             }
 
-            using (Font font = new Font("Segoe UI", 17, FontStyle.Bold, GraphicsUnit.Pixel))
-            using (SolidBrush textBrush = new SolidBrush(Color.White))
-            using (StringFormat format = new StringFormat())
-            {
-                format.Alignment = StringAlignment.Center;
-                format.LineAlignment = StringAlignment.Center;
-                graphics.DrawString("C", font, textBrush, new RectangleF(0, 0, 32, 32), format);
-            }
+            Color indicator = isOn ? Color.FromArgb(43, 132, 43) : Color.FromArgb(116, 116, 116);
+            using (SolidBrush indicatorBrush = new SolidBrush(indicator))
+                graphics.FillEllipse(indicatorBrush, 19.2f, 11.4f, 4.3f, 2.8f);
+            using (Pen indicatorOutline = new Pen(Color.FromArgb(190, 35, 35, 35), 0.65f))
+                graphics.DrawEllipse(indicatorOutline, 19.2f, 11.4f, 4.3f, 2.8f);
 
             IntPtr handle = bitmap.GetHicon();
             try
