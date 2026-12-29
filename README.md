@@ -8,11 +8,9 @@ I built CapsLockTray because my 60% keyboard has no Caps Lock indicator. It adds
 
 ## Download and open
 
-1. Download the latest ZIP from **Releases** and extract it.
-2. Open the extracted `CapsLockTray` folder and double-click `Start-CapsLockTray.vbs`.
-3. Look for the `C` icon by the clock. Hover over it to read the current state.
+Download `CapsLockTray.exe` from this repository and double-click it. The sounds are built into the executable, so it runs by itself without the script or WAV files.
 
-The app runs in the background. To close it, right-click the tray icon and choose **Exit**.
+Look for the `C` icon by the clock. Hover over it to read the current state. To close the app, right-click the tray icon and choose **Exit**.
 
 ## Keep the icon visible
 
@@ -20,9 +18,9 @@ If the icon is under the hidden icons arrow, open **Settings → Personalization
 
 ## Start automatically when you sign in
 
-1. Create a shortcut to `Start-CapsLockTray.vbs` in the extracted app folder.
-2. Press `Win+R`, type `shell:startup`, and press Enter.
-3. Move the shortcut into the Startup folder.
+Create a shortcut to `CapsLockTray.exe`, then press `Win+R`, type `shell:startup`, and move the shortcut into the Startup folder.
 
-Keep the extracted app folder in the same location so the shortcut can find the app files.
+## Build from source
+
+The C# source is in `CapsLockTrayApp.cs`. Run `Build.ps1` from the project folder to compile the executable. The two WAV files are embedded into the output file.
 
