@@ -8,7 +8,7 @@ I built CapsLockTray because my 60% keyboard has no Caps Lock indicator. It adds
 
 ## Download and open
 
-Download `CapsLockTray.exe` from this repository and double-click it. The sounds are built into the executable, so it runs by itself without the script or WAV files.
+[Download CapsLockTray.exe](https://github.com/abdelrahmanm18/CapsLockTray/raw/refs/heads/main/CapsLockTray.exe) and double-click it. The sounds are built into the executable, so it runs by itself without the script or WAV files.
 
 Look for the `C` icon by the clock. Hover over it to read the current state. To close the app, right-click the tray icon and choose **Exit**.
 
